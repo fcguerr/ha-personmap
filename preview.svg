@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="270" viewBox="0 0 900 270" role="img" aria-labelledby="title desc">
+  <title id="title">HA PersonMap preview</title>
+  <desc id="desc">Profile avatar at the top of the left panel, with name, battery, area and workplace travel time below. Native map fills the full height of the right panel.</desc>
+  <defs>
+    <linearGradient id="mapbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e7edf0"/>
+      <stop offset="1" stop-color="#c7d6d9"/>
+    </linearGradient>
+    <clipPath id="mapclip"><rect x="540" y="35" width="326" height="200"/></clipPath>
+  </defs>
+  <rect width="900" height="270" rx="24" fill="#17191e"/>
+  <rect x="34" y="35" width="832" height="200" rx="18" fill="#292b32"/>
+  <circle cx="286" cy="82" r="25" fill="#b9d7d1" stroke="#80c7a6" stroke-width="3"/>
+  <circle cx="286" cy="77" r="12" fill="#f3c7a9"/>
+  <path d="M267 77 Q268 58 286 58 Q305 58 305 77 Q297 68 286 68 Q275 68 267 77" fill="#5c463e"/>
+  <ellipse cx="281" cy="78" rx="2" ry="3" fill="#353535"/>
+  <ellipse cx="291" cy="78" rx="2" ry="3" fill="#353535"/>
+  <path d="M282 86 Q286 90 291 86" stroke="#a65c58" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <text x="286" y="127" fill="#f4f4f5" font-family="Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle">Person</text>
+  <rect x="230" y="144" width="11" height="18" rx="3" fill="#65b77c"/>
+  <rect x="233" y="140" width="5" height="4" rx="1" fill="#65b77c"/>
+  <text x="250" y="159" fill="#e1e3e7" font-family="Arial,sans-serif" font-size="17">Battery 85%</text>
+  <path d="M230 180 L236 173 L242 180 V193 H230 Z" fill="none" stroke="#65b77c" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="250" y="191" fill="#e1e3e7" font-family="Arial,sans-serif" font-size="17">Current area</text>
+  <path d="M230 214 L234 204 H245 L250 214 V220 H230 Z" fill="none" stroke="#65b77c" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="236" cy="220" r="2.5" fill="#65b77c"/><circle cx="245" cy="220" r="2.5" fill="#65b77c"/>
+  <text x="257" y="220" fill="#e1e3e7" font-family="Arial,sans-serif" font-size="17">Work · 25 min</text>
+  <g clip-path="url(#mapclip)">
+    <rect x="540" y="35" width="326" height="200" fill="url(#mapbg)"/>
+    <path d="M520 75 L676 122 L900 88 M510 206 L702 165 L900 225 M635 20 L620 260 M800 15 L780 260" fill="none" stroke="#fff" stroke-width="15"/>
+    <path d="M520 75 L676 122 L900 88 M510 206 L702 165 L900 225 M635 20 L620 260 M800 15 L780 260" fill="none" stroke="#aebfc2" stroke-width="2"/>
+    <path d="M552 44 Q623 95 685 126 T865 194" stroke="#5aa9d3" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="716" cy="132" r="25" fill="#fff" stroke="#3b9dd2" stroke-width="4"/>
+    <text x="716" y="140" fill="#333" font-family="Arial,sans-serif" font-size="24" text-anchor="middle">P</text>
+  </g>
+  <rect x="540" y="35" width="326" height="200" fill="none" stroke="#4a4d54" stroke-width="1"/>
+  <text x="36" y="259" fill="#aeb4bf" font-family="Arial,sans-serif" font-size="13">Illustrative layout — live profile image and map are supplied by Home Assistant.</text>
+</svg>
