@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.2";
+const CARD_VERSION = "0.4.3";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -11,7 +11,6 @@ const DEFAULTS = {
   show_map_controls: false,
   name: "",
   person_secondary_info: "last-updated",
-  battery_name: "Bateria",
   battery_entity: "",
   battery_charging_entity: "",
   battery_secondary_info: "last-updated",
@@ -486,7 +485,7 @@ class HaPersonmapCard extends HTMLElement {
 
     const battery = this._state(this._config.battery_entity);
     this._batteryRow.icon.icon = this._config.battery_icon || this._batteryIcon();
-    this._batteryRow.label.textContent = this._config.battery_name || "Bateria";
+    this._batteryRow.label.textContent = "";
     this._batteryRow.value.textContent = this._formatSensor(this._config.battery_entity, "%");
     this._setSecondary(this._batteryRow.secondary, battery, this._config.battery_secondary_info);
 
@@ -694,7 +693,6 @@ class HaPersonmapEditor extends HTMLElement {
       person_secondary_info: "Informação secundária da pessoa",
       show_avatar: "Mostrar fotografia",
       battery_entity: "Entidade da bateria",
-      battery_name: "Nome da bateria",
       battery_icon: "Ícone da bateria",
       battery_secondary_info: "Informação secundária da bateria",
       show_battery: "Mostrar bateria",
@@ -723,7 +721,6 @@ class HaPersonmapEditor extends HTMLElement {
       { name: "person_secondary_info", selector: { select: { mode: "dropdown", options: secondaryOptions } } },
       { name: "show_avatar", selector: { boolean: {} } },
       { name: "battery_entity", selector: { entity: { domain: "sensor" } } },
-      { name: "battery_name", selector: { text: {} } },
       { name: "battery_icon", selector: { icon: {} } },
       { name: "battery_secondary_info", selector: { select: { mode: "dropdown", options: secondaryOptions } } },
       { name: "show_battery", selector: { boolean: {} } },
@@ -731,12 +728,7 @@ class HaPersonmapEditor extends HTMLElement {
       { name: "location_icon", selector: { icon: {} } },
       { name: "work_label", selector: { text: {} } },
       { name: "work_eta_entity", selector: { entity: { domain: "sensor" } } },
-      { name: "work_eta_decimals", selector: { select: { mode: "dropdown", options: [
-        { label: "0 casas decimais", value: 0 },
-        { label: "1 casa decimal", value: 1 },
-        { label: "2 casas decimais", value: 2 },
-        { label: "3 casas decimais", value: 3 },
-      ] } } },
+      { name: "work_eta_decimals", selector: { number: { min: 0, max: 3, step: 1, mode: "box" } } },
       { name: "work_secondary_info", selector: { select: { mode: "dropdown", options: secondaryOptions } } },
       { name: "show_work_eta", selector: { boolean: {} } },
       { name: "work_icon", selector: { icon: {} } },
