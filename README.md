@@ -97,7 +97,7 @@ The card editor provides selectors for:
 | `location_icon` | `mdi:map-marker` | Current-area icon. |
 | `work_label` | `Trabalho` | Configurable destination label. |
 | `work_eta_entity` | Empty | Travel-time sensor. |
-| `work_eta_decimals` | `0` | Number of decimal places shown for the travel-time value (0–3). |
+| `work_eta_decimals` | `0` | Number field in the visual editor; set 0–3 decimal places for the travel-time value. |
 | `work_icon` | `mdi:routes-clock` | Travel-time icon. |
 | `work_secondary_info` | `last-updated` | Secondary information for the travel-time entity. |
 | `show_work_eta` | `true` | Show the destination and travel time when configured. |
