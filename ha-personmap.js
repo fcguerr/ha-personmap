@@ -443,7 +443,7 @@ class HaPersonmapCard extends HTMLElement {
     }
 
     const state = String(person.state);
-    let zone = state === "home" ? this._state("zone.home") : this._state("zone." + state.toLowerCase().replace(/\\s+/g, "_"));
+    let zone = state === "home" ? this._state("zone.home") : this._state("zone." + state.toLowerCase().replace(/\s+/g, "_"));
 
     if (!zone && state !== "home") {
       zone = Object.values(this._hass.states).find((stateObj) => {
