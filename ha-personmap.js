@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.5";
+const CARD_VERSION = "0.4.6";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -74,9 +74,6 @@ const MAP_ENGINE_STYLES = [
   ".maplibregl-ctrl-top-right .maplibregl-ctrl-group{display:none!important;visibility:hidden!important}",
 ].join("\n");
 
-const MAP_MARKER_STYLES = [
-  "ha-entity-marker{display:none!important;visibility:hidden!important;pointer-events:none!important}",
-].join("\n");
 
 class HaPersonmapCard extends HTMLElement {
   constructor() {
@@ -373,6 +370,16 @@ class HaPersonmapCard extends HTMLElement {
     return !!(battery && battery.attributes && battery.attributes.battery_charging === true);
   }
 
+  _batteryColor() {
+    const battery = this._state(this._config.battery_entity);
+    if (this._isUnavailable(battery)) return "var(--secondary-text-color)";
+    const amount = Number.parseFloat(battery.state);
+    if (!Number.isFinite(amount)) return "var(--secondary-text-color)";
+    if (amount < 20) return "var(--error-color, #db4437)";
+    if (amount < 50) return "var(--warning-color, #f4b400)";
+    return "var(--success-color, #0f9d58)";
+  }
+
   _batteryIcon() {
     if (this._config.battery_icon) return this._config.battery_icon;
     if (this._isCharging()) return "mdi:battery-charging";
@@ -484,8 +491,9 @@ class HaPersonmapCard extends HTMLElement {
 
     const battery = this._state(this._config.battery_entity);
     this._batteryRow.icon.icon = this._config.battery_icon || this._batteryIcon();
-    this._batteryRow.label.textContent = "";
-    this._batteryRow.value.textContent = this._formatSensor(this._config.battery_entity, "%");
+    this._batteryRow.label.textContent = this._formatSensor(this._config.battery_entity, "%");
+    this._batteryRow.value.textContent = "";
+    this._batteryRow.icon.style.color = this._batteryColor();
     this._setSecondary(this._batteryRow.secondary, battery, this._config.battery_secondary_info);
 
     this._locationRow.icon.icon = this._config.location_icon || "mdi:map-marker";
@@ -538,7 +546,6 @@ class HaPersonmapCard extends HTMLElement {
     const mapElement = cardRoot.querySelector("ha-map");
     if (mapElement && mapElement.shadowRoot) {
       this._ensureStyle(mapElement.shadowRoot, "map-engine-controls", controlsHidden ? MAP_ENGINE_STYLES : "");
-      this._ensureStyle(mapElement.shadowRoot, "map-marker-appearance", MAP_MARKER_STYLES);
     }
   }
 
