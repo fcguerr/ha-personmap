@@ -17,6 +17,7 @@ const DEFAULTS = {
   battery_secondary_info: "last-updated",
   work_label: "Trabalho",
   work_eta_entity: "",
+  work_eta_decimals: 0,
   work_secondary_info: "last-updated",
   battery_icon: "",
   location_icon: "mdi:map-marker",
@@ -72,6 +73,8 @@ const MAP_ENGINE_STYLES = [
   ".leaflet-control-zoom{display:none!important;visibility:hidden!important}",
   ".maplibregl-ctrl-top-left .maplibregl-ctrl-group{display:none!important;visibility:hidden!important}",
   ".maplibregl-ctrl-top-right .maplibregl-ctrl-group{display:none!important;visibility:hidden!important}",
+  "ha-entity-marker::part(picture){display:none!important}",
+  "ha-entity-marker::part(marker){width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;border:2px solid var(--card-background-color,#fff)!important;border-radius:50%!important;background:var(--primary-color)!important;box-shadow:0 1px 5px rgba(0,0,0,.55)!important}",
 ].join("\n");
 
 class HaPersonmapCard extends HTMLElement {
@@ -333,6 +336,27 @@ class HaPersonmapCard extends HTMLElement {
     return fallbackUnit ? value + fallbackUnit : value;
   }
 
+  _formatWorkEta(entityId) {
+    const stateObj = this._state(entityId);
+    if (this._isUnavailable(stateObj)) return "—";
+
+    const raw = String(stateObj.state).trim();
+    const decimals = Math.min(3, Math.max(0, Number(this._config.work_eta_decimals) || 0));
+    const match = raw.match(/^(-?\\d+(?:[.,]\\d+)?)(.*)$/);
+    if (!match) return this._formatSensor(entityId, " min");
+
+    const numeric = Number(match[1].replace(",", "."));
+    if (!Number.isFinite(numeric)) return this._formatSensor(entityId, " min");
+
+    const formatted = numeric.toLocaleString(
+      (this._hass && this._hass.locale && this._hass.locale.language) || "pt-PT",
+      { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+    );
+    const unit = (stateObj.attributes && stateObj.attributes.unit_of_measurement) || match[2] || "min";
+    const suffix = String(unit).trim();
+    return formatted + (suffix ? " " + suffix : "");
+  }
+
   _isCharging() {
     const chargingEntity = this._config.battery_charging_entity;
     if (chargingEntity) {
@@ -471,7 +495,7 @@ class HaPersonmapCard extends HTMLElement {
     const work = this._state(this._config.work_eta_entity);
     this._workRow.icon.icon = this._config.work_icon || "mdi:routes-clock";
     this._workRow.label.textContent = String(this._config.work_label || "Trabalho").trim();
-    this._workRow.value.textContent = this._formatSensor(this._config.work_eta_entity, " min");
+    this._workRow.value.textContent = this._formatWorkEta(this._config.work_eta_entity);
     this._setSecondary(this._workRow.secondary, work, this._config.work_secondary_info);
 
     this._batteryRow.element.hidden = !this._config.show_battery || !this._config.battery_entity;
@@ -675,8 +699,9 @@ class HaPersonmapEditor extends HTMLElement {
       show_battery: "Mostrar bateria",
       show_location: "Mostrar localização / área atual",
       location_icon: "Ícone da localização",
-      work_label: "Nome do local de trabalho",
+      work_label: "Nome apresentado do destino",
       work_eta_entity: "Entidade do tempo de percurso",
+      work_eta_decimals: "Casas decimais do tempo de percurso",
       work_secondary_info: "Informação secundária do percurso",
       show_work_eta: "Mostrar local de trabalho e tempo",
       work_icon: "Ícone do percurso",
@@ -705,6 +730,12 @@ class HaPersonmapEditor extends HTMLElement {
       { name: "location_icon", selector: { icon: {} } },
       { name: "work_label", selector: { text: {} } },
       { name: "work_eta_entity", selector: { entity: { domain: "sensor" } } },
+      { name: "work_eta_decimals", selector: { select: { mode: "dropdown", options: [
+        { label: "0 casas decimais", value: 0 },
+        { label: "1 casa decimal", value: 1 },
+        { label: "2 casas decimais", value: 2 },
+        { label: "3 casas decimais", value: 3 },
+      ] } } },
       { name: "work_secondary_info", selector: { select: { mode: "dropdown", options: secondaryOptions } } },
       { name: "show_work_eta", selector: { boolean: {} } },
       { name: "work_icon", selector: { icon: {} } },
