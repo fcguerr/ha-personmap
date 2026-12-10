@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.12";
+const CARD_VERSION = "0.4.13";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -202,8 +202,8 @@ class HaPersonmapCard extends HTMLElement {
     this._workRow = this._makeRow();
 
     this._rows.append(
-      this._batteryRow.element,
       this._locationRow.element,
+      this._batteryRow.element,
       this._workRow.element
     );
     this._bindEntityAction(this._batteryRow.element, () => this._config && this._config.battery_entity, "Mais informações da bateria");
