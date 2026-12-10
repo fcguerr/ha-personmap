@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.10";
+const CARD_VERSION = "0.4.11";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -23,6 +23,11 @@ const DEFAULTS = {
   work_icon: "mdi:routes-clock",
   card_height: 190,
   details_gap: 14,
+  name_font_size: 14,
+  battery_font_size: 12,
+  location_font_size: 12,
+  work_font_size: 12,
+  secondary_font_size: 10,
   map_zoom: 14,
   map_style: "default",
   auto_fit: true,
@@ -48,6 +53,7 @@ const CARD_STYLES = [
   ".data-content{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0;overflow:hidden}",
   ".data-main{display:flex;align-items:baseline;gap:5px;min-width:0;flex-wrap:wrap}",
   ".data-label{font-weight:500;min-width:0;overflow-wrap:anywhere}",
+  ".data-label:empty{display:none}",
   ".data-value{font-weight:400;min-width:0;overflow-wrap:anywhere;color:var(--secondary-text-color)}",
   ".secondary-info{font-size:10px;line-height:1.15;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
   ".secondary-info[hidden]{display:none}",
@@ -447,6 +453,12 @@ class HaPersonmapCard extends HTMLElement {
     this._layout.style.setProperty("--personmap-height", cardHeight + "px");
     const detailsGap = Math.min(40, Math.max(0, Number(this._config.details_gap ?? DEFAULTS.details_gap)));
     this._layout.style.setProperty("--personmap-details-gap", detailsGap + "px");
+    this._headline.style.fontSize = this._fontSize("name_font_size", 14) + "px";
+    this._batteryRow.element.style.fontSize = this._fontSize("battery_font_size", 12) + "px";
+    this._locationRow.element.style.fontSize = this._fontSize("location_font_size", 12) + "px";
+    this._workRow.element.style.fontSize = this._fontSize("work_font_size", 12) + "px";
+    const secondarySize = this._fontSize("secondary_font_size", 10) + "px";
+    [this._personSecondary, this._batteryRow.secondary, this._workRow.secondary].forEach((el) => { el.style.fontSize = secondarySize; });
 
     this._avatarWrap.hidden = !this._config.show_avatar;
     this._avatarWrap.style.display = this._config.show_avatar ? "flex" : "none";
@@ -463,6 +475,11 @@ class HaPersonmapCard extends HTMLElement {
 
     if (this._config.show_map) this._ensureMap();
     else this._clearMapObservers();
+  }
+
+  _fontSize(key, fallback) {
+    const value = Number(this._config && this._config[key]);
+    return Math.min(24, Math.max(8, Number.isFinite(value) && value > 0 ? value : fallback));
   }
 
   _updateValues() {
@@ -720,6 +737,11 @@ class HaPersonmapEditor extends HTMLElement {
       work_icon: "Ícone do percurso",
       card_height: "Altura do cartão (px)",
       details_gap: "Espaçamento entre nome e bateria (px)",
+      name_font_size: "Tamanho da letra do nome (px)",
+      battery_font_size: "Tamanho da letra da bateria (px)",
+      location_font_size: "Tamanho da letra da área (px)",
+      work_font_size: "Tamanho da letra do destino e percurso (px)",
+      secondary_font_size: "Tamanho da informação secundária (px)",
       show_map: "Mostrar mapa nativo do Home Assistant",
       show_map_controls: "Mostrar controlos do mapa (zoom e foco)",
       map_zoom: "Zoom inicial do mapa",
@@ -749,6 +771,11 @@ class HaPersonmapEditor extends HTMLElement {
       { name: "work_icon", selector: { icon: {} } },
       { name: "card_height", selector: { number: { min: 140, max: 400, step: 10, mode: "slider" } } },
       { name: "details_gap", selector: { number: { min: 0, max: 40, step: 1, mode: "slider" } } },
+      { name: "name_font_size", selector: { number: { min: 8, max: 24, step: 1, mode: "slider" } } },
+      { name: "battery_font_size", selector: { number: { min: 8, max: 24, step: 1, mode: "slider" } } },
+      { name: "location_font_size", selector: { number: { min: 8, max: 24, step: 1, mode: "slider" } } },
+      { name: "work_font_size", selector: { number: { min: 8, max: 24, step: 1, mode: "slider" } } },
+      { name: "secondary_font_size", selector: { number: { min: 8, max: 24, step: 1, mode: "slider" } } },
       { name: "show_map", selector: { boolean: {} } },
       { name: "show_map_controls", selector: { boolean: {} } },
       { name: "map_zoom", selector: { number: { min: 1, max: 19, step: 1, mode: "slider" } } },
