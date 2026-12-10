@@ -12,7 +12,7 @@ The left panel places the avatar at the top. Under it, the card displays the per
 - Automatically load the person's Home Assistant profile image.
 - Display the person's current area name, or **Ausente** when outside a known zone.
 - Select a battery entity and configure its display name and icon.
-- Select a travel-time entity and configure its destination label and icon.
+- Select a travel-time entity and configure its destination label, icon and decimal precision (0–3 places).
 - Show secondary information for the person, battery and travel-time entities.
 - Each entity row is clickable and opens that entity's Home Assistant **More info** dialog.
 - Supports last updated, last changed and entity ID as secondary information.
@@ -72,7 +72,8 @@ The card editor provides selectors for:
 | Battery secondary information | Configure the secondary line for the battery sensor. |
 | Current area | Shows the Home Assistant zone name, or **Ausente** when the person is not in a known zone. |
 | Travel-time entity | Optional sensor providing the journey time. |
-| Destination name and icon | Configure the travel-time label and icon. |
+| Destination name and icon | Set a custom destination label and icon. |
+| Travel-time precision | Choose 0, 1, 2 or 3 decimal places without changing the source sensor. |
 | Travel-time secondary information | Configure the secondary line for the travel-time sensor. |
 | Card height | Adjustable height from 140 to 400 pixels. |
 | Map controls | Hidden by default; can be enabled in the editor. |
@@ -96,6 +97,7 @@ The card editor provides selectors for:
 | `location_icon` | `mdi:map-marker` | Current-area icon. |
 | `work_label` | `Trabalho` | Configurable destination label. |
 | `work_eta_entity` | Empty | Travel-time sensor. |
+| `work_eta_decimals` | `0` | Number of decimal places shown for the travel-time value (0–3). |
 | `work_icon` | `mdi:routes-clock` | Travel-time icon. |
 | `work_secondary_info` | `last-updated` | Secondary information for the travel-time entity. |
 | `show_work_eta` | `true` | Show the destination and travel time when configured. |
@@ -123,6 +125,7 @@ The card uses Home Assistant's native relative-time element for update and chang
 - The selected person must have location data for a marker to appear on the map.
 - Named areas are taken from the person's current state and Home Assistant zone names.
 - The map is the built-in Home Assistant Map card.
+- The person avatar is replaced on the map by a simple location dot; the profile photo remains in the card.
 - Map attribution is retained when map controls are hidden.
 - The card does not create or modify sensors, trackers or automations.
 
