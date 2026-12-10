@@ -20,6 +20,7 @@ The left panel places the avatar at the top. Under it, the card displays the per
 - Embed the built-in Home Assistant Map card for the selected person.
 - Adjust the card height from the visual editor.
 - Adjust the spacing between the person name/secondary information and the battery row (0–40 px).
+- Adjust font sizes independently for the name, battery, current area, destination/travel time and secondary information (8–24 px).
 - Hide map zoom and focus controls by default.
 
 ## Installation
@@ -78,6 +79,7 @@ The card editor provides selectors for:
 | Travel-time secondary information | Configure the secondary line for the travel-time sensor. |
 | Card height | Adjustable height from 140 to 400 pixels. |
 | Details spacing | Adjustable gap between the person information and the sensor rows (0–40 pixels; default 14). |
+| Font sizes | Independent font-size controls for the name, battery, area, destination/travel time and secondary information (8–24 pixels). |
 | Map controls | Hidden by default; can be enabled in the editor. |
 | Map appearance | Zoom level, map style and automatic location following. |
 
@@ -107,6 +109,11 @@ The card editor provides selectors for:
 | `show_map_controls` | `false` | Show native map zoom and focus controls. |
 | `card_height` | `190` | Card height in pixels (140–400). |
 | `details_gap` | `14` | Gap in pixels between the person name/secondary information and the sensor rows (0–40). |
+| `name_font_size` | `14` | Person name font size in pixels (8–24). |
+| `battery_font_size` | `12` | Battery value font size in pixels (8–24). |
+| `location_font_size` | `12` | Current-area font size in pixels (8–24). |
+| `work_font_size` | `12` | Destination and travel-time font size in pixels (8–24). |
+| `secondary_font_size` | `10` | Secondary information font size in pixels (8–24). |
 | `map_zoom` | `14` | Initial map zoom level. |
 | `map_style` | `default` | Native map style. |
 | `auto_fit` | `true` | Keep the selected person's location in view. |
