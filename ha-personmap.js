@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.11";
+const CARD_VERSION = "0.4.12";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -80,6 +80,8 @@ const MAP_ENGINE_STYLES = [
   ".leaflet-control-zoom{display:none!important;visibility:hidden!important}",
   ".maplibregl-ctrl-top-left .maplibregl-ctrl-group{display:none!important;visibility:hidden!important}",
   ".maplibregl-ctrl-top-right .maplibregl-ctrl-group{display:none!important;visibility:hidden!important}",
+  ".maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-inner{display:none!important}",
+  ".maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button{display:block!important;visibility:visible!important}",
 ].join("\n");
 
 
