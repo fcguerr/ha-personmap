@@ -1,23 +1,24 @@
 # HA PersonMap
 
-A Home Assistant Lovelace card that combines a person's profile image and presence details with a live map.
+A Home Assistant Lovelace card for displaying a person's profile, current area, selected sensor information and live map.
 
-The left panel places the avatar at the top, with the person's name, battery, current area and workplace travel time directly underneath. The native Home Assistant map fills the full height of the right panel.
+The left panel places the avatar at the top. Under it, the card displays the person's name, battery sensor, current area and a configurable travel-time sensor. The native Home Assistant map fills the full height of the right panel.
 
 ![HA PersonMap preview](https://raw.githubusercontent.com/fcguerr/ha-personmap/main/preview.svg)
 
 ## Features
 
-- Select any `person.*` entity in the visual card editor.
-- Automatically displays the person's Home Assistant profile image.
-- Displays the friendly name of the current Home Assistant zone.
-- Optional battery percentage and charging indicator.
-- Optional workplace label and travel-time sensor.
-- Optional additional travel-time sensor.
-- Native Home Assistant map showing the selected person.
-- Adjustable card height.
-- Map zoom and focus controls hidden by default.
-- Visual configuration for entities, labels, icons and map appearance.
+- Select a `person.*` entity in the visual card editor.
+- Automatically load the person's Home Assistant profile image.
+- Display the person's current area name, or **Ausente** when outside a known zone.
+- Select a battery entity and configure its display name and icon.
+- Select a travel-time entity and configure its destination label and icon.
+- Show secondary information for the person, battery and travel-time entities.
+- Supports last updated, last changed and entity ID as secondary information.
+- Display relative update times using Home Assistant's native relative-time component.
+- Embed the built-in Home Assistant Map card for the selected person.
+- Adjust the card height from the visual editor.
+- Hide map zoom and focus controls by default.
 
 ## Installation
 
@@ -37,9 +38,15 @@ Add a manual card and select **HA PersonMap**, or use YAML:
 ```yaml
 type: custom:ha-personmap
 entity: person.example_person
+person_secondary_info: last-updated
 battery_entity: sensor.example_battery
-work_label: Work
+battery_name: Battery
+battery_icon: mdi:battery
+battery_secondary_info: last-updated
+work_label: Workplace
 work_eta_entity: sensor.example_travel_time
+work_icon: mdi:routes-clock
+work_secondary_info: last-updated
 card_height: 210
 show_map: true
 show_map_controls: false
@@ -56,14 +63,16 @@ The card editor provides selectors for:
 
 | Setting | Description |
 | --- | --- |
-| Person | Required person entity. Its profile image is loaded automatically. |
-| Name | Optional display-name override. |
-| Battery | Optional battery percentage sensor. |
-| Charging state | Optional sensor used to determine whether the device is charging. |
-| Location | Displays the friendly name of the person's current zone. |
-| Workplace name | Text displayed before the workplace travel-time value. |
-| Workplace travel time | Sensor providing the journey time, for example from a route or navigation integration. |
-| Home travel time | Optional additional journey-time sensor. |
+| Person entity | Required person entity. Its profile image is loaded automatically. |
+| Person name | Optional display-name override. |
+| Person secondary information | Choose no secondary line, last updated, last changed or entity ID. |
+| Battery entity | Optional battery sensor. |
+| Battery name and icon | Configure the battery label and icon. The battery icon is selected automatically when no custom icon is set. |
+| Battery secondary information | Configure the secondary line for the battery sensor. |
+| Current area | Shows the Home Assistant zone name, or **Ausente** when the person is not in a known zone. |
+| Travel-time entity | Optional sensor providing the journey time. |
+| Destination name and icon | Configure the travel-time label and icon. |
+| Travel-time secondary information | Configure the secondary line for the travel-time sensor. |
 | Card height | Adjustable height from 140 to 400 pixels. |
 | Map controls | Hidden by default; can be enabled in the editor. |
 | Map appearance | Zoom level, map style and automatic location following. |
@@ -73,34 +82,45 @@ The card editor provides selectors for:
 | Option | Default | Description |
 | --- | --- | --- |
 | `entity` | Required | Person entity to display. |
-| `name` | Empty | Optional name override. |
+| `name` | Empty | Optional person-name override. |
+| `person_secondary_info` | `last-updated` | Secondary information for the person entity. |
 | `show_avatar` | `true` | Show the profile image. |
-| `battery_entity` | Empty | Battery percentage sensor. |
+| `battery_entity` | Empty | Battery sensor. |
+| `battery_name` | `Bateria` | Battery row label. |
+| `battery_icon` | Automatic | Optional battery icon override. |
 | `battery_charging_entity` | Empty | Optional charging-state sensor. |
-| `battery_icon` | Automatic | Optional custom battery icon. |
-| `show_battery` | `true` | Show the battery row when a sensor is selected. |
-| `show_location` | `true` | Show the person's current area or zone. |
-| `location_icon` | `mdi:map-marker` | Location icon. |
-| `work_label` | `Work` | Workplace label. |
-| `work_eta_entity` | Empty | Workplace journey-time sensor. |
-| `show_work_eta` | `true` | Show workplace and journey time when configured. |
-| `work_icon` | `mdi:car` | Workplace icon. |
-| `home_eta_entity` | Empty | Optional journey-time sensor to home. |
-| `show_home_eta` | `false` | Show the optional home ETA row. |
-| `home_icon` | `mdi:home-import-outline` | Home ETA icon. |
+| `battery_secondary_info` | `last-updated` | Secondary information for the battery entity. |
+| `show_battery` | `true` | Show the battery row when an entity is selected. |
+| `show_location` | `true` | Show the current area or **Ausente**. |
+| `location_icon` | `mdi:map-marker` | Current-area icon. |
+| `work_label` | `Trabalho` | Configurable destination label. |
+| `work_eta_entity` | Empty | Travel-time sensor. |
+| `work_icon` | `mdi:routes-clock` | Travel-time icon. |
+| `work_secondary_info` | `last-updated` | Secondary information for the travel-time entity. |
+| `show_work_eta` | `true` | Show the destination and travel time when configured. |
 | `show_map` | `true` | Show the native map. |
-| `show_map_controls` | `false` | Show map zoom and focus controls. |
+| `show_map_controls` | `false` | Show native map zoom and focus controls. |
 | `card_height` | `190` | Card height in pixels (140–400). |
 | `map_zoom` | `14` | Initial map zoom level. |
 | `map_style` | `default` | Native map style. |
 | `auto_fit` | `true` | Keep the selected person's location in view. |
-| `home_label` | `Home` | Fallback label for the home zone. |
-| `away_label` | `Fora de casa` | Label used when the person is outside a named zone. |
 | `tap_action` | `more-info` | Action when tapping the person panel: `more-info` or `none`. |
+
+### Secondary information values
+
+Each entity's secondary-information selector supports:
+
+- `none`
+- `last-updated`
+- `last-changed`
+- `entity-id`
+
+The card uses Home Assistant's native relative-time element for update and change timestamps.
 
 ## Notes
 
 - The selected person must have location data for a marker to appear on the map.
+- Named areas are taken from the person's current state and Home Assistant zone names.
 - The map is the built-in Home Assistant Map card.
 - Map attribution is retained when map controls are hidden.
 - The card does not create or modify sensors, trackers or automations.
