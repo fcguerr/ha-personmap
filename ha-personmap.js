@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.4";
+const CARD_VERSION = "0.4.5";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -75,8 +75,7 @@ const MAP_ENGINE_STYLES = [
 ].join("\n");
 
 const MAP_MARKER_STYLES = [
-  "ha-entity-marker::part(picture){display:none!important}",
-  "ha-entity-marker::part(marker){width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;border:2px solid var(--card-background-color,#fff)!important;border-radius:50%!important;background:var(--primary-color)!important;box-shadow:0 1px 5px rgba(0,0,0,.55)!important}",
+  "ha-entity-marker{display:none!important;visibility:hidden!important;pointer-events:none!important}",
 ].join("\n");
 
 class HaPersonmapCard extends HTMLElement {
@@ -104,7 +103,7 @@ class HaPersonmapCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (this._mapCard) {
-      this._mapCard.hass = this._getMapHass();
+      this._mapCard.hass = this._hass;
       this._applyMapPresentation();
     }
     this._updateValues();
@@ -432,51 +431,6 @@ class HaPersonmapCard extends HTMLElement {
     return url;
   }
 
-  _getMapHass() {
-    if (!this._hass || !this._hass.states || !this._config || !this._config.entity) {
-      return this._hass;
-    }
-
-    const person = this._state(this._config.entity);
-    if (!person || person.state === "not_home" || this._isUnavailable(person)) {
-      return this._hass;
-    }
-
-    const state = String(person.state);
-    let zone = state === "home" ? this._state("zone.home") : this._state("zone." + state.toLowerCase().replace(/\s+/g, "_"));
-
-    if (!zone && state !== "home") {
-      zone = Object.values(this._hass.states).find((stateObj) => {
-        if (!stateObj.entity_id || !stateObj.entity_id.startsWith("zone.")) return false;
-        const friendlyName = stateObj.attributes && stateObj.attributes.friendly_name;
-        return String(friendlyName || "").toLowerCase() === state.toLowerCase();
-      });
-    }
-
-    const attributes = zone && zone.attributes;
-    const latitude = Number(attributes && attributes.latitude);
-    const longitude = Number(attributes && attributes.longitude);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      return this._hass;
-    }
-
-    // Center the map marker on the active zone while leaving the real HA
-    // person entity and its GPS coordinates untouched.
-    const mapPerson = Object.assign({}, person, {
-      attributes: Object.assign({}, person.attributes, { latitude, longitude }),
-    });
-    const mapStates = Object.assign({}, this._hass.states, {
-      [this._config.entity]: mapPerson,
-    });
-    const mapHass = Object.create(this._hass);
-    Object.defineProperty(mapHass, "states", {
-      value: mapStates,
-      enumerable: true,
-      configurable: true,
-    });
-    return mapHass;
-  }
-
   _render() {
     if (!this._config) return;
 
@@ -606,7 +560,7 @@ class HaPersonmapCard extends HTMLElement {
     ].join("|");
 
     if (this._mapCard && signature === this._mapSignature) {
-      this._mapCard.hass = this._getMapHass();
+      this._mapCard.hass = this._hass;
       this._applyMapPresentation();
       return;
     }
@@ -634,7 +588,7 @@ class HaPersonmapCard extends HTMLElement {
       };
 
       const mapCard = helpers.createCardElement(mapConfig);
-      mapCard.hass = this._getMapHass();
+      mapCard.hass = this._hass;
       mapCard.style.display = "block";
       mapCard.style.width = "100%";
       mapCard.style.height = "100%";
