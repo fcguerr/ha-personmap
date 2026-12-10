@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.9";
+const CARD_VERSION = "0.4.10";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -22,6 +22,7 @@ const DEFAULTS = {
   location_icon: "mdi:map-marker",
   work_icon: "mdi:routes-clock",
   card_height: 190,
+  details_gap: 14,
   map_zoom: 14,
   map_style: "default",
   auto_fit: true,
@@ -37,7 +38,7 @@ const CARD_STYLES = [
   ".avatar-wrap[hidden]{display:none!important}",
   ".avatar{width:100%;height:100%;object-fit:cover;display:block}",
   ".avatar-fallback{--mdc-icon-size:28px;color:var(--secondary-text-color)}",
-  ".details{display:flex;flex:1 1 auto;flex-direction:column;justify-content:flex-start;gap:14px;width:100%;min-width:0;box-sizing:border-box;overflow:hidden}",
+  ".details{display:flex;flex:1 1 auto;flex-direction:column;justify-content:flex-start;gap:var(--personmap-details-gap,14px);width:100%;min-width:0;box-sizing:border-box;overflow:hidden}",
   ".headline{font-size:14px;line-height:1.2;font-weight:700;color:var(--primary-text-color);white-space:normal;overflow-wrap:anywhere}",
   ".rows{display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}",
   ".data-row{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;line-height:1.2;color:var(--primary-text-color);border-radius:6px;padding:2px 3px;margin:-2px -3px;cursor:pointer;transition:background .12s ease}",
@@ -55,7 +56,7 @@ const CARD_STYLES = [
   ".map-wrap[hidden]{display:none}",
   ".map-wrap> *{display:block;width:100%;height:100%;min-height:0;max-height:100%;--ha-card-border-radius:0;--ha-card-box-shadow:none;--ha-card-border-width:0}",
   ".map-placeholder{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;text-align:center;color:var(--secondary-text-color);background:var(--secondary-background-color)}",
-  "@media(max-width:480px){.person-panel{flex-basis:60%;gap:7px;padding:9px 9px}.map-wrap{flex-basis:40%;width:40%;min-width:100px}.avatar-wrap{width:40px;height:40px;flex-basis:40px}.avatar-fallback{--mdc-icon-size:25px}.details{gap:6px}.rows{gap:5px}.headline{font-size:13px}.data-row{font-size:11px;gap:5px}.data-icon{--mdc-icon-size:14px;flex-basis:14px}.secondary-info{font-size:9px}}",
+  "@media(max-width:480px){.person-panel{flex-basis:60%;gap:7px;padding:9px 9px}.map-wrap{flex-basis:40%;width:40%;min-width:100px}.avatar-wrap{width:40px;height:40px;flex-basis:40px}.avatar-fallback{--mdc-icon-size:25px}.details{gap:var(--personmap-details-gap,14px)}.rows{gap:5px}.headline{font-size:13px}.data-row{font-size:11px;gap:5px}.data-icon{--mdc-icon-size:14px;flex-basis:14px}.secondary-info{font-size:9px}}",
   "@media(prefers-reduced-motion:no-preference){.person-panel{transition:background .15s ease}.person-panel:hover{background:var(--secondary-background-color)}}",
 ].join("\n");
 
@@ -444,6 +445,8 @@ class HaPersonmapCard extends HTMLElement {
 
     const cardHeight = Math.min(400, Math.max(140, Number(this._config.card_height) || DEFAULTS.card_height));
     this._layout.style.setProperty("--personmap-height", cardHeight + "px");
+    const detailsGap = Math.min(40, Math.max(0, Number(this._config.details_gap ?? DEFAULTS.details_gap)));
+    this._layout.style.setProperty("--personmap-details-gap", detailsGap + "px");
 
     this._avatarWrap.hidden = !this._config.show_avatar;
     this._avatarWrap.style.display = this._config.show_avatar ? "flex" : "none";
@@ -716,6 +719,7 @@ class HaPersonmapEditor extends HTMLElement {
       show_work_eta: "Mostrar local de trabalho e tempo",
       work_icon: "Ícone do percurso",
       card_height: "Altura do cartão (px)",
+      details_gap: "Espaçamento entre nome e bateria (px)",
       show_map: "Mostrar mapa nativo do Home Assistant",
       show_map_controls: "Mostrar controlos do mapa (zoom e foco)",
       map_zoom: "Zoom inicial do mapa",
@@ -744,6 +748,7 @@ class HaPersonmapEditor extends HTMLElement {
       { name: "show_work_eta", selector: { boolean: {} } },
       { name: "work_icon", selector: { icon: {} } },
       { name: "card_height", selector: { number: { min: 140, max: 400, step: 10, mode: "slider" } } },
+      { name: "details_gap", selector: { number: { min: 0, max: 40, step: 1, mode: "slider" } } },
       { name: "show_map", selector: { boolean: {} } },
       { name: "show_map_controls", selector: { boolean: {} } },
       { name: "map_zoom", selector: { number: { min: 1, max: 19, step: 1, mode: "slider" } } },
