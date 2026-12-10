@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.6";
+const CARD_VERSION = "0.4.7";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -34,6 +34,7 @@ const CARD_STYLES = [
   ".person-card{display:flex;align-items:stretch;width:100%;height:var(--personmap-height,190px);min-height:140px;box-sizing:border-box;overflow:hidden}",
   ".person-panel{display:flex;flex:1 1 62%;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-width:0;height:100%;box-sizing:border-box;padding:10px 12px;cursor:pointer;overflow:hidden}",
   ".avatar-wrap{width:44px;height:44px;flex:0 0 44px;align-self:center;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid var(--primary-color);box-sizing:border-box;background:var(--secondary-background-color)}",
+  ".avatar-wrap[hidden]{display:none!important}",
   ".avatar{width:100%;height:100%;object-fit:cover;display:block}",
   ".avatar-fallback{--mdc-icon-size:28px;color:var(--secondary-text-color)}",
   ".details{display:flex;flex:1 1 auto;flex-direction:column;justify-content:flex-start;gap:7px;width:100%;min-width:0;box-sizing:border-box;overflow:hidden}",
