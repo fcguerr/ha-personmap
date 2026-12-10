@@ -345,7 +345,7 @@ class HaPersonmapCard extends HTMLElement {
 
     const raw = String(stateObj.state).trim();
     const decimals = Math.min(3, Math.max(0, Number(this._config.work_eta_decimals) || 0));
-    const match = raw.match(/^(-?\\d+(?:[.,]\\d+)?)(.*)$/);
+    const match = raw.match(/^(-?\d+(?:[.,]\d+)?)(.*)$/);
     if (!match) return this._formatSensor(entityId, " min");
 
     const numeric = Number(match[1].replace(",", "."));
