@@ -73,6 +73,9 @@ const MAP_ENGINE_STYLES = [
   ".leaflet-control-zoom{display:none!important;visibility:hidden!important}",
   ".maplibregl-ctrl-top-left .maplibregl-ctrl-group{display:none!important;visibility:hidden!important}",
   ".maplibregl-ctrl-top-right .maplibregl-ctrl-group{display:none!important;visibility:hidden!important}",
+].join("\n");
+
+const MAP_MARKER_STYLES = [
   "ha-entity-marker::part(picture){display:none!important}",
   "ha-entity-marker::part(marker){width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;border:2px solid var(--card-background-color,#fff)!important;border-radius:50%!important;background:var(--primary-color)!important;box-shadow:0 1px 5px rgba(0,0,0,.55)!important}",
 ].join("\n");
@@ -536,10 +539,8 @@ class HaPersonmapCard extends HTMLElement {
 
     const mapElement = cardRoot.querySelector("ha-map");
     if (mapElement && mapElement.shadowRoot) {
-      const engineCss = controlsHidden
-        ? MAP_ENGINE_STYLES
-        : "";
-      this._ensureStyle(mapElement.shadowRoot, "map-engine-controls", engineCss);
+      this._ensureStyle(mapElement.shadowRoot, "map-engine-controls", controlsHidden ? MAP_ENGINE_STYLES : "");
+      this._ensureStyle(mapElement.shadowRoot, "map-marker-appearance", MAP_MARKER_STYLES);
     }
   }
 
