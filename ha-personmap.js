@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.7";
+const CARD_VERSION = "0.4.8";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -446,6 +446,7 @@ class HaPersonmapCard extends HTMLElement {
     this._layout.style.setProperty("--personmap-height", cardHeight + "px");
 
     this._avatarWrap.hidden = !this._config.show_avatar;
+    this._avatarWrap.style.display = this._config.show_avatar ? "flex" : "none";
     this._batteryRow.element.hidden = !this._config.show_battery || !this._config.battery_entity;
     this._locationRow.element.hidden = this._config.show_location === false;
     this._workRow.element.hidden = !this._config.show_work_eta || !this._config.work_eta_entity;
@@ -474,7 +475,10 @@ class HaPersonmapCard extends HTMLElement {
 
     const picture = person && person.attributes ? person.attributes.entity_picture : "";
     const imageUrl = this._resolveImage(picture);
-    if (this._config.show_avatar && imageUrl) {
+    const showAvatar = this._config.show_avatar !== false;
+    this._avatarWrap.hidden = !showAvatar;
+    this._avatarWrap.style.display = showAvatar ? "flex" : "none";
+    if (showAvatar && imageUrl) {
       if (this._avatar.src !== imageUrl) this._avatar.src = imageUrl;
       this._avatar.hidden = false;
       this._avatarFallback.hidden = true;
