@@ -1,26 +1,26 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.3.1";
+const CARD_VERSION = "0.4.0";
 
 const DEFAULTS = {
   show_avatar: true,
   show_battery: true,
   show_location: true,
   show_work_eta: true,
-  show_home_eta: false,
   show_map: true,
   show_map_controls: false,
   name: "",
-  work_label: "Trabalho",
+  person_secondary_info: "last-updated",
+  battery_name: "Bateria",
   battery_entity: "",
   battery_charging_entity: "",
+  battery_secondary_info: "last-updated",
+  work_label: "Trabalho",
   work_eta_entity: "",
-  home_eta_entity: "",
+  work_secondary_info: "last-updated",
+  battery_icon: "",
   location_icon: "mdi:map-marker",
-  work_icon: "mdi:car",
-  home_icon: "mdi:home-import-outline",
-  home_label: "Home",
-  away_label: "Fora de casa",
+  work_icon: "mdi:routes-clock",
   card_height: 190,
   map_zoom: 14,
   map_style: "default",
@@ -32,24 +32,32 @@ const CARD_STYLES = [
   ":host{display:block;min-width:0;color:var(--primary-text-color)}",
   "ha-card{overflow:hidden;border-radius:var(--ha-card-border-radius,16px);background:var(--ha-card-background,var(--card-background-color));}",
   ".person-card{display:flex;align-items:stretch;width:100%;height:var(--personmap-height,190px);min-height:140px;box-sizing:border-box;overflow:hidden}",
-  ".person-panel{display:flex;flex:1 1 62%;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;min-width:0;height:100%;box-sizing:border-box;padding:12px 12px;cursor:pointer;overflow:hidden}",
+  ".person-panel{display:flex;flex:1 1 62%;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-width:0;height:100%;box-sizing:border-box;padding:10px 12px;cursor:pointer;overflow:hidden}",
   ".avatar-wrap{width:44px;height:44px;flex:0 0 44px;align-self:center;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid var(--primary-color);box-sizing:border-box;background:var(--secondary-background-color)}",
   ".avatar{width:100%;height:100%;object-fit:cover;display:block}",
   ".avatar-fallback{--mdc-icon-size:28px;color:var(--secondary-text-color)}",
-  ".details{display:flex;flex:0 0 auto;flex-direction:column;justify-content:flex-start;gap:9px;width:100%;min-width:0;padding-top:0;box-sizing:border-box}",
-  ".headline{font-size:15px;line-height:1.2;font-weight:700;color:var(--primary-text-color);white-space:normal;overflow-wrap:anywhere}",
-  ".rows{display:flex;flex-direction:column;gap:8px;min-width:0}",
-  ".data-row{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:13px;line-height:1.25;color:var(--secondary-text-color)}",
+  ".details{display:flex;flex:1 1 auto;flex-direction:column;justify-content:flex-start;gap:7px;width:100%;min-width:0;box-sizing:border-box;overflow:hidden}",
+  ".headline{font-size:14px;line-height:1.2;font-weight:700;color:var(--primary-text-color);white-space:normal;overflow-wrap:anywhere}",
+  ".rows{display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}",
+  ".data-row{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;line-height:1.2;color:var(--primary-text-color)}",
   ".data-row[hidden]{display:none}",
-  ".data-icon{--mdc-icon-size:16px;flex:0 0 16px;color:var(--success-color,var(--primary-color));margin-top:0}",
-  ".data-value{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}",
+  ".data-icon{--mdc-icon-size:15px;flex:0 0 15px;color:var(--success-color,var(--primary-color));margin-top:1px}",
+  ".data-content{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0;overflow:hidden}",
+  ".data-main{display:flex;align-items:baseline;gap:5px;min-width:0;flex-wrap:wrap}",
+  ".data-label{font-weight:500;min-width:0;overflow-wrap:anywhere}",
+  ".data-value{font-weight:400;min-width:0;overflow-wrap:anywhere;color:var(--secondary-text-color)}",
+  ".secondary-info{font-size:10px;line-height:1.15;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+  ".secondary-info[hidden]{display:none}",
+  ".secondary-info ha-relative-time{color:inherit}",
   ".map-wrap{position:relative;flex:0 0 38%;min-width:110px;width:38%;height:100%;min-height:0;align-self:stretch;overflow:hidden;border-left:1px solid var(--divider-color);box-sizing:border-box;background:var(--secondary-background-color)}",
   ".map-wrap[hidden]{display:none}",
   ".map-wrap> *{display:block;width:100%;height:100%;min-height:0;max-height:100%;--ha-card-border-radius:0;--ha-card-box-shadow:none;--ha-card-border-width:0}",
   ".map-placeholder{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;text-align:center;color:var(--secondary-text-color);background:var(--secondary-background-color)}",
-  "@media(max-width:480px){.person-panel{flex-basis:60%;gap:8px;padding:10px 9px}.map-wrap{flex-basis:40%;width:40%;min-width:100px}.avatar-wrap{width:40px;height:40px;flex-basis:40px}.avatar-fallback{--mdc-icon-size:25px}.details{gap:7px}.rows{gap:7px}.headline{font-size:14px}.data-row{font-size:12px;gap:5px}.data-icon{--mdc-icon-size:15px;flex-basis:15px}}",
+  "@media(max-width:480px){.person-panel{flex-basis:60%;gap:7px;padding:9px 9px}.map-wrap{flex-basis:40%;width:40%;min-width:100px}.avatar-wrap{width:40px;height:40px;flex-basis:40px}.avatar-fallback{--mdc-icon-size:25px}.details{gap:6px}.rows{gap:5px}.headline{font-size:13px}.data-row{font-size:11px;gap:5px}.data-icon{--mdc-icon-size:14px;flex-basis:14px}.secondary-info{font-size:9px}}",
   "@media(prefers-reduced-motion:no-preference){.person-panel{transition:background .15s ease}.person-panel:hover{background:var(--secondary-background-color)}}",
 ].join("\n");
+
+
 
 const MAP_CARD_STYLES = [
   ":host{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important}",
@@ -157,21 +165,23 @@ class HaPersonmapCard extends HTMLElement {
     this._details.className = "details";
     this._headline = document.createElement("div");
     this._headline.className = "headline";
+    this._personSecondary = this._makeSecondary();
+    this._personInfo = document.createElement("div");
+    this._personInfo.className = "person-info";
+    this._personInfo.append(this._headline, this._personSecondary);
+
     this._rows = document.createElement("div");
     this._rows.className = "rows";
-
     this._batteryRow = this._makeRow();
     this._locationRow = this._makeRow();
-    this._homeRow = this._makeRow();
     this._workRow = this._makeRow();
 
     this._rows.append(
       this._batteryRow.element,
       this._locationRow.element,
-      this._homeRow.element,
       this._workRow.element
     );
-    this._details.append(this._headline, this._rows);
+    this._details.append(this._personInfo, this._rows);
     this._panel.append(this._avatarWrap, this._details);
 
     this._mapWrap = document.createElement("div");
@@ -186,15 +196,69 @@ class HaPersonmapCard extends HTMLElement {
     }
   }
 
+  _makeSecondary() {
+    const secondary = document.createElement("div");
+    secondary.className = "secondary-info";
+    secondary.hidden = true;
+    return secondary;
+  }
+
   _makeRow() {
     const element = document.createElement("div");
     element.className = "data-row";
+
     const icon = document.createElement("ha-icon");
     icon.className = "data-icon";
+
+    const content = document.createElement("div");
+    content.className = "data-content";
+
+    const main = document.createElement("div");
+    main.className = "data-main";
+
+    const label = document.createElement("span");
+    label.className = "data-label";
+
     const value = document.createElement("span");
     value.className = "data-value";
-    element.append(icon, value);
-    return { element: element, icon: icon, value: value };
+
+    const secondary = this._makeSecondary();
+    main.append(label, value);
+    content.append(main, secondary);
+    element.append(icon, content);
+
+    return { element, icon, label, value, secondary };
+  }
+
+  _setSecondary(secondaryElement, stateObj, mode) {
+    secondaryElement.replaceChildren();
+    secondaryElement.hidden = true;
+
+    const normalized = String(mode || "none").toLowerCase().replace(/-/g, "_");
+    if (!stateObj || normalized === "none" || !normalized) return;
+
+    if (normalized === "last_updated" || normalized === "last_changed") {
+      const timestamp = stateObj[normalized];
+      if (!timestamp) return;
+      const relativeTime = document.createElement("ha-relative-time");
+      relativeTime.datetime = timestamp;
+      relativeTime.format = "long";
+      secondaryElement.append(relativeTime);
+      secondaryElement.hidden = false;
+      return;
+    }
+
+    if (normalized === "entity_id") {
+      secondaryElement.textContent = stateObj.entity_id || "";
+      secondaryElement.hidden = !secondaryElement.textContent;
+      return;
+    }
+
+    const attributeValue = stateObj.attributes && stateObj.attributes[mode];
+    if (attributeValue !== undefined && attributeValue !== null) {
+      secondaryElement.textContent = String(attributeValue);
+      secondaryElement.hidden = false;
+    }
   }
 
   _state(entityId) {
@@ -265,14 +329,12 @@ class HaPersonmapCard extends HTMLElement {
     if (this._isUnavailable(person)) return "—";
 
     const state = String(person.state);
+    if (state === "not_home") return "Ausente";
+
     if (state === "home") {
       const homeZone = this._state("zone.home");
-      return (homeZone && homeZone.attributes && homeZone.attributes.friendly_name)
-        || this._config.home_label
-        || "Home";
+      return (homeZone && homeZone.attributes && homeZone.attributes.friendly_name) || "Casa";
     }
-
-    if (state === "not_home") return this._config.away_label || "Fora de casa";
 
     const normalized = state.toLowerCase().replace(/\s+/g, "_");
     const directZone = this._state("zone." + normalized);
@@ -286,7 +348,6 @@ class HaPersonmapCard extends HTMLElement {
         const friendlyName = stateObj.attributes && stateObj.attributes.friendly_name;
         return String(friendlyName || "").toLowerCase() === state.toLowerCase();
       });
-
       if (matchingZone && matchingZone.attributes.friendly_name) {
         return matchingZone.attributes.friendly_name;
       }
@@ -310,13 +371,12 @@ class HaPersonmapCard extends HTMLElement {
     this._avatarWrap.hidden = !this._config.show_avatar;
     this._batteryRow.element.hidden = !this._config.show_battery || !this._config.battery_entity;
     this._locationRow.element.hidden = this._config.show_location === false;
-    this._homeRow.element.hidden = !this._config.show_home_eta || !this._config.home_eta_entity;
     this._workRow.element.hidden = !this._config.show_work_eta || !this._config.work_eta_entity;
     this._mapWrap.hidden = !this._config.show_map;
 
+    this._batteryRow.icon.icon = this._config.battery_icon || this._batteryIcon();
     this._locationRow.icon.icon = this._config.location_icon || "mdi:map-marker";
-    this._homeRow.icon.icon = this._config.home_icon || "mdi:home-import-outline";
-    this._workRow.icon.icon = this._config.work_icon || "mdi:car";
+    this._workRow.icon.icon = this._config.work_icon || "mdi:routes-clock";
 
     this._updateValues();
 
@@ -333,6 +393,7 @@ class HaPersonmapCard extends HTMLElement {
       || this._config.entity;
 
     this._headline.textContent = personName;
+    this._setSecondary(this._personSecondary, person, this._config.person_secondary_info);
 
     const picture = person && person.attributes ? person.attributes.entity_picture : "";
     const imageUrl = this._resolveImage(picture);
@@ -352,24 +413,25 @@ class HaPersonmapCard extends HTMLElement {
       ? "var(--success-color, var(--primary-color))"
       : (isAway ? "var(--secondary-text-color)" : "var(--primary-color)");
 
-    this._batteryRow.icon.icon = this._batteryIcon();
-    this._locationRow.icon.icon = this._config.location_icon || "mdi:map-marker";
-    this._homeRow.icon.icon = this._config.home_icon || "mdi:home-import-outline";
-    this._workRow.icon.icon = this._config.work_icon || "mdi:car";
-
+    const battery = this._state(this._config.battery_entity);
+    this._batteryRow.icon.icon = this._config.battery_icon || this._batteryIcon();
+    this._batteryRow.label.textContent = this._config.battery_name || "Bateria";
     this._batteryRow.value.textContent = this._formatSensor(this._config.battery_entity, "%");
-    this._locationRow.value.textContent = this._personLocation(person);
-    this._homeRow.value.textContent = this._formatSensor(this._config.home_eta_entity, " min");
+    this._setSecondary(this._batteryRow.secondary, battery, this._config.battery_secondary_info);
 
-    const workTime = this._formatSensor(this._config.work_eta_entity, " min");
-    const workLabel = String(this._config.work_label || "Trabalho").trim();
-    this._workRow.value.textContent = workLabel
-      ? workLabel + (workTime && workTime !== "—" ? " · " + workTime : "")
-      : workTime;
+    this._locationRow.icon.icon = this._config.location_icon || "mdi:map-marker";
+    this._locationRow.label.textContent = "";
+    this._locationRow.value.textContent = this._personLocation(person);
+    this._locationRow.secondary.hidden = true;
+
+    const work = this._state(this._config.work_eta_entity);
+    this._workRow.icon.icon = this._config.work_icon || "mdi:routes-clock";
+    this._workRow.label.textContent = String(this._config.work_label || "Trabalho").trim();
+    this._workRow.value.textContent = this._formatSensor(this._config.work_eta_entity, " min");
+    this._setSecondary(this._workRow.secondary, work, this._config.work_secondary_info);
 
     this._batteryRow.element.hidden = !this._config.show_battery || !this._config.battery_entity;
     this._locationRow.element.hidden = this._config.show_location === false;
-    this._homeRow.element.hidden = !this._config.show_home_eta || !this._config.home_eta_entity;
     this._workRow.element.hidden = !this._config.show_work_eta || !this._config.work_eta_entity;
     this._mapWrap.hidden = !this._config.show_map;
   }
@@ -555,31 +617,36 @@ class HaPersonmapEditor extends HTMLElement {
       this.append(this._form);
     }
 
+    const secondaryOptions = [
+      { label: "Nenhuma", value: "none" },
+      { label: "Última atualização", value: "last-updated" },
+      { label: "Última alteração", value: "last-changed" },
+      { label: "ID da entidade", value: "entity-id" },
+    ];
+
     const labels = {
-      entity: "Pessoa",
+      entity: "Entidade da pessoa",
       name: "Nome apresentado",
+      person_secondary_info: "Informação secundária da pessoa",
       show_avatar: "Mostrar fotografia",
-      battery_entity: "Sensor de bateria",
-      battery_charging_entity: "Sensor de carregamento (opcional)",
-      battery_icon: "Ícone personalizado da bateria (opcional)",
+      battery_entity: "Entidade da bateria",
+      battery_name: "Nome da bateria",
+      battery_icon: "Ícone da bateria",
+      battery_secondary_info: "Informação secundária da bateria",
       show_battery: "Mostrar bateria",
-      show_location: "Mostrar localização / nome da área",
+      show_location: "Mostrar localização / área atual",
       location_icon: "Ícone da localização",
       work_label: "Nome do local de trabalho",
-      work_eta_entity: "Sensor Waze / tempo até ao trabalho",
+      work_eta_entity: "Entidade do tempo de percurso",
+      work_secondary_info: "Informação secundária do percurso",
       show_work_eta: "Mostrar local de trabalho e tempo",
-      work_icon: "Ícone do trabalho",
-      home_eta_entity: "Sensor opcional de tempo até casa",
-      show_home_eta: "Mostrar tempo até casa adicional",
-      home_icon: "Ícone do tempo até casa",
+      work_icon: "Ícone do percurso",
       card_height: "Altura do cartão (px)",
       show_map: "Mostrar mapa nativo do Home Assistant",
       show_map_controls: "Mostrar controlos do mapa (zoom e foco)",
       map_zoom: "Zoom inicial do mapa",
       map_style: "Estilo do mapa",
       auto_fit: "Seguir automaticamente a localização da pessoa",
-      home_label: "Nome da zona de casa",
-      away_label: "Texto quando está fora de uma zona",
       tap_action: "Ação ao tocar na área da pessoa",
     };
 
@@ -588,20 +655,20 @@ class HaPersonmapEditor extends HTMLElement {
     this._form.schema = [
       { name: "entity", required: true, selector: { entity: { domain: "person" } } },
       { name: "name", selector: { text: {} } },
+      { name: "person_secondary_info", selector: { select: { mode: "dropdown", options: secondaryOptions } } },
       { name: "show_avatar", selector: { boolean: {} } },
       { name: "battery_entity", selector: { entity: { domain: "sensor" } } },
-      { name: "battery_charging_entity", selector: { entity: { domain: "sensor" } } },
+      { name: "battery_name", selector: { text: {} } },
       { name: "battery_icon", selector: { icon: {} } },
+      { name: "battery_secondary_info", selector: { select: { mode: "dropdown", options: secondaryOptions } } },
       { name: "show_battery", selector: { boolean: {} } },
       { name: "show_location", selector: { boolean: {} } },
       { name: "location_icon", selector: { icon: {} } },
       { name: "work_label", selector: { text: {} } },
       { name: "work_eta_entity", selector: { entity: { domain: "sensor" } } },
+      { name: "work_secondary_info", selector: { select: { mode: "dropdown", options: secondaryOptions } } },
       { name: "show_work_eta", selector: { boolean: {} } },
       { name: "work_icon", selector: { icon: {} } },
-      { name: "home_eta_entity", selector: { entity: { domain: "sensor" } } },
-      { name: "show_home_eta", selector: { boolean: {} } },
-      { name: "home_icon", selector: { icon: {} } },
       { name: "card_height", selector: { number: { min: 140, max: 400, step: 10, mode: "slider" } } },
       { name: "show_map", selector: { boolean: {} } },
       { name: "show_map_controls", selector: { boolean: {} } },
@@ -624,8 +691,6 @@ class HaPersonmapEditor extends HTMLElement {
         },
       },
       { name: "auto_fit", selector: { boolean: {} } },
-      { name: "home_label", selector: { text: {} } },
-      { name: "away_label", selector: { text: {} } },
       {
         name: "tap_action",
         selector: {
@@ -639,7 +704,6 @@ class HaPersonmapEditor extends HTMLElement {
         },
       },
     ];
-
     this._form.computeLabel = (schema) => labels[schema.name] || schema.name;
   }
 }
