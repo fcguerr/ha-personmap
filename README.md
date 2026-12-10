@@ -14,6 +14,7 @@ The left panel places the avatar at the top. Under it, the card displays the per
 - Select a battery entity and configure its display name and icon.
 - Select a travel-time entity and configure its destination label and icon.
 - Show secondary information for the person, battery and travel-time entities.
+- Each entity row is clickable and opens that entity's Home Assistant **More info** dialog.
 - Supports last updated, last changed and entity ID as secondary information.
 - Display relative update times using Home Assistant's native relative-time component.
 - Embed the built-in Home Assistant Map card for the selected person.
