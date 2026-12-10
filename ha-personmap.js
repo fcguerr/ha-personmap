@@ -1,6 +1,6 @@
 /* HA PersonMap - Home Assistant Lovelace card */
 const CARD_TYPE = "ha-personmap";
-const CARD_VERSION = "0.4.0";
+const CARD_VERSION = "0.4.1";
 
 const DEFAULTS = {
   show_avatar: true,
@@ -39,7 +39,8 @@ const CARD_STYLES = [
   ".details{display:flex;flex:1 1 auto;flex-direction:column;justify-content:flex-start;gap:7px;width:100%;min-width:0;box-sizing:border-box;overflow:hidden}",
   ".headline{font-size:14px;line-height:1.2;font-weight:700;color:var(--primary-text-color);white-space:normal;overflow-wrap:anywhere}",
   ".rows{display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}",
-  ".data-row{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;line-height:1.2;color:var(--primary-text-color)}",
+  ".data-row{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;line-height:1.2;color:var(--primary-text-color);border-radius:6px;padding:2px 3px;margin:-2px -3px;cursor:pointer;transition:background .12s ease}",
+  ".data-row:hover,.data-row:focus-visible{background:var(--secondary-background-color);outline:none}",
   ".data-row[hidden]{display:none}",
   ".data-icon{--mdc-icon-size:15px;flex:0 0 15px;color:var(--success-color,var(--primary-color));margin-top:1px}",
   ".data-content{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0;overflow:hidden}",
@@ -143,7 +144,7 @@ class HaPersonmapCard extends HTMLElement {
     this._panel.setAttribute("tabindex", "0");
     this._panel.addEventListener("click", () => this._handleTap());
     this._panel.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
+      if (event.target === this._panel && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
         this._handleTap();
       }
@@ -159,7 +160,20 @@ class HaPersonmapCard extends HTMLElement {
     this._avatarFallback.className = "avatar-fallback";
     this._avatarFallback.icon = "mdi:account";
     this._avatarWrap.append(this._avatar, this._avatarFallback);
-    this._avatarWrap.addEventListener("click", (event) => event.stopPropagation());
+    this._avatarWrap.setAttribute("role", "button");
+    this._avatarWrap.setAttribute("tabindex", "0");
+    this._avatarWrap.setAttribute("aria-label", "Mais informações da pessoa");
+    this._avatarWrap.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this._openMoreInfo(this._config && this._config.entity);
+    });
+    this._avatarWrap.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        event.stopPropagation();
+        this._openMoreInfo(this._config && this._config.entity);
+      }
+    });
 
     this._details = document.createElement("div");
     this._details.className = "details";
@@ -181,6 +195,9 @@ class HaPersonmapCard extends HTMLElement {
       this._locationRow.element,
       this._workRow.element
     );
+    this._bindEntityAction(this._batteryRow.element, () => this._config && this._config.battery_entity, "Mais informações da bateria");
+    this._bindEntityAction(this._locationRow.element, () => this._config && this._config.entity, "Mais informações da localização");
+    this._bindEntityAction(this._workRow.element, () => this._config && this._config.work_eta_entity, "Mais informações do percurso");
     this._details.append(this._personInfo, this._rows);
     this._panel.append(this._avatarWrap, this._details);
 
@@ -201,6 +218,33 @@ class HaPersonmapCard extends HTMLElement {
     secondary.className = "secondary-info";
     secondary.hidden = true;
     return secondary;
+  }
+
+  _bindEntityAction(element, getEntityId, label) {
+    element.setAttribute("role", "button");
+    element.setAttribute("tabindex", "0");
+    element.setAttribute("aria-label", label);
+    element.style.cursor = "pointer";
+    element.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this._openMoreInfo(getEntityId());
+    });
+    element.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        event.stopPropagation();
+        this._openMoreInfo(getEntityId());
+      }
+    });
+  }
+
+  _openMoreInfo(entityId) {
+    if (!entityId) return;
+    this.dispatchEvent(new CustomEvent("hass-more-info", {
+      detail: { entityId },
+      bubbles: true,
+      composed: true,
+    }));
   }
 
   _makeRow() {
@@ -567,13 +611,8 @@ class HaPersonmapCard extends HTMLElement {
 
   _handleTap() {
     if (!this._config || this._config.tap_action === "none") return;
-
     if (this._config.tap_action === "more-info") {
-      this.dispatchEvent(new CustomEvent("hass-more-info", {
-        detail: { entityId: this._config.entity },
-        bubbles: true,
-        composed: true,
-      }));
+      this._openMoreInfo(this._config.entity);
     }
   }
 }
