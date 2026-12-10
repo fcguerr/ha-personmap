@@ -19,6 +19,7 @@ The left panel places the avatar at the top. Under it, the card displays the per
 - Display relative update times using Home Assistant's native relative-time component.
 - Embed the built-in Home Assistant Map card for the selected person.
 - Adjust the card height from the visual editor.
+- Adjust the spacing between the person name/secondary information and the battery row (0–40 px).
 - Hide map zoom and focus controls by default.
 
 ## Installation
@@ -76,6 +77,7 @@ The card editor provides selectors for:
 | Travel-time precision | Choose 0, 1, 2 or 3 decimal places without changing the source sensor. |
 | Travel-time secondary information | Configure the secondary line for the travel-time sensor. |
 | Card height | Adjustable height from 140 to 400 pixels. |
+| Details spacing | Adjustable gap between the person information and the sensor rows (0–40 pixels; default 14). |
 | Map controls | Hidden by default; can be enabled in the editor. |
 | Map appearance | Zoom level, map style and automatic location following. |
 
@@ -104,6 +106,7 @@ The card editor provides selectors for:
 | `show_map` | `true` | Show the native map. |
 | `show_map_controls` | `false` | Show native map zoom and focus controls. |
 | `card_height` | `190` | Card height in pixels (140–400). |
+| `details_gap` | `14` | Gap in pixels between the person name/secondary information and the sensor rows (0–40). |
 | `map_zoom` | `14` | Initial map zoom level. |
 | `map_style` | `default` | Native map style. |
 | `auto_fit` | `true` | Keep the selected person's location in view. |
